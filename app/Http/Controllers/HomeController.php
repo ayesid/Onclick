@@ -2,81 +2,62 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\Auth;
+use App\Models\CentroDeportivo;
+use App\Models\Municipio;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function homes()
+    public function homes(): View
     {
-        return view('welcome');
+        $centrosDeportivos = CentroDeportivo::with('municipio')
+            ->where('activo', true)
+            ->orderBy('nombre')
+            ->limit(4)
+            ->get();
+
+        return view('welcome', compact('centrosDeportivos'));
     }
 
-    public function nowelcome()
+    public function nowelcome(): View
     {
         return view('nosowelcome');
     }
 
-    public function seservicios()
+    public function seservicios(): View
     {
         return view('serwelcome');
     }
 
-    public function home()
+    public function home(Request $request): View|RedirectResponse
     {
-        if (!auth()->check()) {
-            return redirect()->route('login');
+        if ($request->user()?->isAdministrador()) {
+            return redirect()->route('admin.dashboard');
         }
-        return view('onclick.index');
+
+        $centrosDeportivos = CentroDeportivo::with('municipio.departamento')
+            ->where('activo', true)
+            ->orderBy('nombre')
+            ->get();
+
+        $ciudades = Municipio::whereHas('centroDeportivo', fn ($q) => $q->where('activo', true))
+            ->orderBy('nombre')
+            ->pluck('nombre')
+            ->unique()
+            ->values();
+
+        return view('onclick.index', compact('centrosDeportivos', 'ciudades'));
     }
 
-
-
-    public function listaCentrosDeportivos()
+    public function Nosotros(): View
     {
-        if (!auth()->check()) {
-            return redirect()->route('login');
-        }
-        return view('centroDeportivo.listar');
-    }
-
-    public function Nosotros()
-    {
-        if (!auth()->check()) {
-            return redirect()->route('login');
-        }
         return view('onclick.nosotros.nosotros');
     }
-    public function Servicios()
-    {
-        if (!auth()->check()) {
-            return redirect()->route('login');
-        }
-        return view('onclick.nosotros.servicios');
-    }
 
-    public function Bombonera()
+    public function Servicios(): View
     {
-        return view('onclick.canchas.bombonera');
-    }
-    public function Cubo()
-    {
-        return view('onclick.canchas.cubo');
-    }
-    public function Macabi()
-    {
-        return view('onclick.canchas.macabi');
-    }
-    public function Maracana()
-    {
-        return view('onclick.canchas.maracana');
-    }
-    public function Templo()
-    {
-        return view('onclick.canchas.templo');
-    }
-    public function Monumental()
-    {
-        return view('onclick.canchas.monumental');
+        return view('onclick.nosotros.servicios');
     }
 }

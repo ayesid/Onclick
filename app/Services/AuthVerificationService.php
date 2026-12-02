@@ -1,0 +1,130 @@
+<?php
+
+namespace App\Services;
+
+use App\Mail\CodigoVerificacionMail;
+use App\Models\User;
+use App\Models\VerificationCode;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+
+class AuthVerificationService
+{
+    public const CODE_TTL_MINUTES = 10;
+
+    public function validateCredentials(string $email, string $password): ?User
+    {
+        $user = User::with('tipoPersona')
+            ->where('email', strtolower(trim($email)))
+            ->first();
+
+        if (! $user || ! $user->activo || ! Hash::check($password, $user->password)) {
+            return null;
+        }
+
+        return $user;
+    }
+
+    /**
+     * Genera un código OTP de 6 dígitos (vigencia 10 min) y lo envía por correo con tolerancia a fallos SMTP.
+     *
+     * @return array{verification: VerificationCode, mail_sent: bool, mail_error: ?string}
+     */
+    public function generateAndSendCode(User $user, string $type): array
+    {
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        $verification = DB::transaction(function () use ($user, $type, $code): VerificationCode {
+            VerificationCode::where('user_id', $user->id)
+                ->where('type', $type)
+                ->where('used', false)
+                ->update(['used' => true]);
+
+            return VerificationCode::create([
+                'user_id' => $user->id,
+                'code' => $code,
+                'type' => $type,
+                'expires_at' => now()->addMinutes(self::CODE_TTL_MINUTES),
+                'used' => false,
+            ]);
+        });
+
+        $mailSent = true;
+        $mailError = null;
+
+        try {
+            Mail::to($user->email)->send(
+                new CodigoVerificacionMail($user, $code, $type, self::CODE_TTL_MINUTES)
+            );
+        } catch (\Throwable $exception) {
+            $mailSent = false;
+            $mailError = $exception->getMessage();
+            Log::error('Fallo al enviar código OTP por SMTP', [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'type' => $type,
+                'error' => $exception->getMessage(),
+            ]);
+        }
+
+        return [
+            'verification' => $verification,
+            'mail_sent' => $mailSent,
+            'mail_error' => $mailError,
+        ];
+    }
+
+    public function verifyCode(User $user, string $code, string $type): bool
+    {
+        return DB::transaction(function () use ($user, $code, $type): bool {
+            $record = VerificationCode::where('user_id', $user->id)
+                ->where('type', $type)
+                ->where('code', trim($code))
+                ->where('used', false)
+                ->latest('id')
+                ->lockForUpdate()
+                ->first();
+
+            if (! $record || ! $record->isValid()) {
+                return false;
+            }
+
+            $record->forceFill(['used' => true])->save();
+
+            return true;
+        });
+    }
+
+    /**
+     * @return array{success: bool, message: string}
+     */
+    public function resetPasswordWithCode(string $email, string $code, string $newPassword): array
+    {
+        $user = User::where('email', strtolower(trim($email)))->first();
+
+        if (! $user || ! $user->activo) {
+            return [
+                'success' => false,
+                'message' => 'El código de verificación es inválido o ha expirado.',
+            ];
+        }
+
+        if (! $this->verifyCode($user, $code, VerificationCode::TYPE_PASSWORD_RESET)) {
+            return [
+                'success' => false,
+                'message' => 'El código de verificación es inválido o ha expirado.',
+            ];
+        }
+
+        $user->forceFill([
+            'password' => Hash::make($newPassword),
+        ])->save();
+
+        return [
+            'success' => true,
+            'message' => 'Contraseña actualizada correctamente. Ya puedes iniciar sesión.',
+        ];
+    }
+}

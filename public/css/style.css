@@ -536,7 +536,9 @@ a {
     opacity: .7; }
 
 .footer-section {
+  margin-top: 140px;
   padding: 80px 0;
+  position: relative;
   background: #ffffff; }
   .footer-section .relative {
     position: relative; }
@@ -583,12 +585,41 @@ a {
     .footer-section .subscription-form .btn {
       border-radius: 10px !important; }
   .footer-section .sofa-img {
-    position: absolute;
-    top: -200px;
-    z-index: 1;
-    right: 0; }
+    position: static;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    pointer-events: none;
+    z-index: 1; }
+    @media (min-width: 992px) {
+      .footer-section .sofa-img {
+        position: absolute;
+        top: -115px;
+        right: 0;
+        margin-bottom: 0; } }
     .footer-section .sofa-img img {
-      max-width: 380px; }
+      max-width: 240px; }
+
+.reservas-page-container {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 11rem !important; }
+
+.fc .fc-daygrid-day.fc-day-selected {
+  background-color: #e8f5e9 !important;
+  outline: 2px solid #1b5e20; }
+
+.slot-btn-occupied {
+  background-color: #f8d7da !important;
+  border-color: #f1aeb5 !important;
+  color: #842029 !important;
+  cursor: not-allowed !important; }
+
+.slot-btn-past {
+  background-color: #e9ecef !important;
+  border-color: #dee2e6 !important;
+  color: #6c757d !important;
+  cursor: not-allowed !important;
+  text-decoration: line-through; }
   .footer-section .links-wrap {
     margin-top: 0px; }
     @media (min-width: 992px) {
