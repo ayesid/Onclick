@@ -7,7 +7,7 @@
     </div>
 
     <div class="row">
-        <div class="col-sm-6 col-md-4 col-lg-2">
+        <div class="col-12 col-sm-6 col-md-4 col-lg-2">
             <div class="card card-stats card-round">
                 <div class="card-body">
                     <p class="card-category">Sedes Activas</p>
@@ -15,7 +15,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-md-4 col-lg-2">
+        <div class="col-12 col-sm-6 col-md-4 col-lg-2">
             <div class="card card-stats card-round">
                 <div class="card-body">
                     <p class="card-category">Canchas Activas</p>
@@ -23,7 +23,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-md-4 col-lg-2">
+        <div class="col-12 col-sm-6 col-md-4 col-lg-2">
             <div class="card card-stats card-round">
                 <div class="card-body">
                     <p class="card-category">Reservas Hoy</p>
@@ -31,7 +31,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-md-4 col-lg-3">
+        <div class="col-12 col-sm-6 col-md-6 col-lg-3">
             <div class="card card-stats card-round">
                 <div class="card-body">
                     <p class="card-category">Ingresos del Mes</p>
@@ -39,7 +39,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-md-4 col-lg-3">
+        <div class="col-12 col-sm-6 col-md-6 col-lg-3">
             <div class="card card-stats card-round">
                 <div class="card-body">
                     <p class="card-category">Pagos Pendientes / Usuarios</p>
@@ -52,10 +52,10 @@
     <div class="row mb-4">
         <div class="col-12 d-flex flex-wrap" style="gap: 0.75rem;">
             <a href="{{ route('centroDeportivo.create') }}" class="btn btn-primary btn-sm">Nueva Sede</a>
-            <a href="{{ route('canchas.create') }}" class="btn btn-success btn-sm">Nueva Cancha</a>
-            <a href="{{ route('admin.reservas.index') }}" class="btn btn-info btn-sm">Gestionar Reservas</a>
-            <a href="{{ route('admin.pagos.index') }}" class="btn btn-warning btn-sm">Gestionar Pagos</a>
-            <a href="{{ route('admin.usuarios.index') }}" class="btn btn-secondary btn-sm">Usuarios y Roles</a>
+            <a href="{{ route('canchas.create') }}" class="btn btn-primary btn-sm">Nueva Cancha</a>
+            <a href="{{ route('admin.reservas.index') }}" class="btn btn-outline-primary btn-sm">Gestionar Reservas</a>
+            <a href="{{ route('admin.pagos.index') }}" class="btn btn-outline-primary btn-sm">Gestionar Pagos</a>
+            <a href="{{ route('admin.usuarios.index') }}" class="btn btn-outline-primary btn-sm">Usuarios y Roles</a>
         </div>
     </div>
 

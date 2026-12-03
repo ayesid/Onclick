@@ -45,10 +45,10 @@
                                     </span>
                                 </td>
                                 <td>
-                                    <form method="POST" action="{{ route('admin.usuarios.rol', $usuario->id) }}" class="form-inline">
+                                    <form method="POST" action="{{ route('admin.usuarios.rol', $usuario->id) }}" class="d-flex flex-wrap align-items-center" style="gap: 0.4rem;">
                                         @csrf
                                         @method('PATCH')
-                                        <select name="role" class="form-control form-control-sm mr-2" {{ $esMismoAdmin ? 'disabled' : '' }}>
+                                        <select name="role" class="form-control form-control-sm" {{ $esMismoAdmin ? 'disabled' : '' }}>
                                             <option value="Usuario" {{ $rolActual === 'Usuario' ? 'selected' : '' }}>Usuario</option>
                                             <option value="Administrador" {{ $rolActual === 'Administrador' ? 'selected' : '' }}>Administrador</option>
                                         </select>

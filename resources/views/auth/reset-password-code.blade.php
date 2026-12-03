@@ -23,7 +23,7 @@
 
         <div class="mt-4">
             <x-input-label for="code" :value="__('Código recibido (6 dígitos)')" />
-            <x-text-input id="code" class="block mt-1 w-full text-center tracking-widest" type="text" name="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autofocus />
+            <x-text-input id="code" class="block mt-1 w-full max-w-full text-center tracking-[0.25em] sm:tracking-widest text-base sm:text-lg" type="text" name="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autofocus />
             <x-input-error :messages="$errors->get('code')" class="mt-2" />
         </div>
 
@@ -39,11 +39,11 @@
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
-        <div class="flex items-center justify-between mt-6">
-            <a href="{{ route('password.request') }}" class="underline text-sm text-gray-600 hover:text-gray-900">
+        <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 mt-6">
+            <a href="{{ route('password.request') }}" class="underline text-sm text-center sm:text-left text-gray-600 hover:text-gray-900">
                 Solicitar otro código
             </a>
-            <x-primary-button>
+            <x-primary-button class="w-full sm:w-auto justify-center">
                 Actualizar contraseña
             </x-primary-button>
         </div>

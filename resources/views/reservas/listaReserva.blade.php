@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="shortcut icon" href="{{ asset('img/logo_sinfondo.png') }}">
     <link href="{{ asset('css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
@@ -35,7 +35,7 @@
             </div>
         @endif
 
-        <div class="card shadow-sm">
+        <div class="card shadow-sm d-none d-md-block">
             <div class="card-body table-responsive">
                 <table class="table table-hover align-middle mb-0">
                     <thead>
@@ -117,6 +117,73 @@
                     </tbody>
                 </table>
             </div>
+        </div>
+
+        <!-- Tarjetas apiladas para móvil (< 768px) -->
+        <div class="d-md-none">
+            @forelse ($reservas as $reserva)
+                @php($estadoPago = $reserva->pago?->estado ?? ucfirst($reserva->factura?->estado_pago ?? $reserva->factura?->estadodepago ?? 'Pendiente'))
+                @php($metodoPago = $reserva->pago?->metodo_pago ?? ucfirst($reserva->factura?->metodo_pago ?? 'Efectivo'))
+                @php($pagoPendiente = strtolower($estadoPago) === 'pendiente' && $reserva->estado !== 'cancelada')
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <strong class="d-block">{{ $reserva->codigo_comprobante ?? '#'.$reserva->id }}</strong>
+                                @if ($reserva->pago?->codigo_transaccion)
+                                    <small class="text-muted">{{ $reserva->pago->codigo_transaccion }}</small>
+                                @endif
+                            </div>
+                            <span class="badge bg-{{ $reserva->estado === 'cancelada' ? 'danger' : 'success' }}">
+                                {{ ucfirst($reserva->estado) }}
+                            </span>
+                        </div>
+
+                        <p class="small mb-2">
+                            <strong>Sede:</strong> {{ $reserva->cancha?->centroDeportivo?->nombre ?? '-' }}<br>
+                            <strong>Cancha:</strong> {{ $reserva->cancha?->nombre ?? 'Cancha no asignada' }}<br>
+                            <strong>Fecha:</strong> {{ optional($reserva->fecha_reserva)->format('d/m/Y H:i') }} ({{ $reserva->duracion }}h)<br>
+                            <strong>Total:</strong> $ {{ number_format((float) $reserva->total_precio, 0, ',', '.') }}<br>
+                            <strong>Pago:</strong>
+                            <span class="badge bg-{{ strtolower($estadoPago) === 'pagado' ? 'success' : (strtolower($estadoPago) === 'reembolsado' ? 'info' : 'warning text-dark') }}">
+                                {{ $estadoPago }}
+                            </span>
+                            ({{ $metodoPago }})
+                        </p>
+
+                        <div class="d-grid gap-2">
+                            @if ($pagoPendiente)
+                                <button
+                                    type="button"
+                                    class="btn btn-success btn-sm js-pay-now-btn"
+                                    data-reserva-id="{{ $reserva->id }}"
+                                    data-codigo="{{ $reserva->codigo_comprobante ?? '#'.$reserva->id }}"
+                                    data-monto="$ {{ number_format((float) $reserva->total_precio, 0, ',', '.') }}"
+                                >
+                                    Pagar Ahora
+                                </button>
+                            @endif
+
+                            <a href="{{ route('reservas.comprobante', $reserva->id) }}" class="btn btn-outline-primary btn-sm">
+                                Ver Comprobante
+                            </a>
+
+                            @if ($reserva->estado !== 'cancelada')
+                                <form action="{{ route('reservas.cancelar', $reserva->id) }}" method="POST" onsubmit="return askCancelMotivo(this);">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="hidden" name="motivo_cancelacion" value="">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm w-100">Cancelar Reserva</button>
+                                </form>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <div class="card shadow-sm">
+                    <div class="card-body text-center text-muted py-4">Aún no has realizado reservas.</div>
+                </div>
+            @endforelse
         </div>
     </div>
 

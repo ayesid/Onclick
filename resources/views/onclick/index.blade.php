@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="shortcut icon" href="{{ asset('img/logo_sinfondo.png') }}">
     <link href="{{ asset('css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
@@ -20,14 +20,14 @@
                     <div class="intro-excerpt">
                         <h1>Hola, {{ auth()->user()->name }}</h1>
                         <p class="mb-4">Filtra por tu ciudad (Cali, Popayán, Bogotá o Medellín), consulta disponibilidad en tiempo real y reserva tu cancha en un clic.</p>
-                        <p>
-                            <a href="{{ route('listaCentrosDeportivosuser') }}" class="btn btn-secondary me-2">Explorar Sedes</a>
+                        <p class="d-flex flex-column flex-sm-row gap-2">
+                            <a href="{{ route('listaCentrosDeportivosuser') }}" class="btn btn-on-dark">Explorar Sedes</a>
                             <a href="{{ route('Reservas.listar') }}" class="btn btn-white-outline">Mis Reservas</a>
                         </p>
                     </div>
                 </div>
-                <div class="col-lg-5 text-center">
-                    <img src="{{ asset('img/9-removebg-preview.png') }}" alt="Jugador Onclick" class="img-fluid" style="max-height: 360px;">
+                <div class="col-lg-5 text-center mt-4 mt-lg-0">
+                    <img src="{{ asset('img/9-removebg-preview.png') }}" alt="Jugador Onclick" class="img-fluid carousel-hero-img" style="max-height: 360px;">
                 </div>
             </div>
         </div>
@@ -49,7 +49,7 @@
 
             <div class="row">
                 @foreach ($centrosDeportivos as $centroDeportivo)
-                    <div class="col-12 col-md-6 col-lg-3 mb-4">
+                    <div class="col-12 col-sm-6 col-lg-3 mb-4">
                         <div class="card h-100 shadow-sm">
                             <img src="{{ asset('img/' . ($centroDeportivo->imagen ?: 'estadio1.webp')) }}" class="card-img-top" alt="{{ $centroDeportivo->nombre }}" style="height: 190px; object-fit: cover;">
                             <div class="card-body d-flex flex-column">

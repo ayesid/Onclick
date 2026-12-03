@@ -66,10 +66,10 @@
                                     </span>
                                 </td>
                                 <td>
-                                    <form method="POST" action="{{ route('admin.pagos.update', $pago->id) }}" class="form-inline">
+                                    <form method="POST" action="{{ route('admin.pagos.update', $pago->id) }}" class="d-flex flex-wrap align-items-center" style="gap: 0.4rem;">
                                         @csrf
                                         @method('PATCH')
-                                        <select name="estado" class="form-control form-control-sm mr-2" aria-label="Estado de pago">
+                                        <select name="estado" class="form-control form-control-sm" aria-label="Estado de pago">
                                             <option value="Pendiente" {{ $pago->estado === 'Pendiente' ? 'selected' : '' }}>Pendiente</option>
                                             <option value="Pagado" {{ $pago->estado === 'Pagado' ? 'selected' : '' }}>Pagado</option>
                                             <option value="Reembolsado" {{ $pago->estado === 'Reembolsado' ? 'selected' : '' }}>Reembolsado</option>

@@ -19,7 +19,7 @@
             <x-input-label for="code" :value="__('Código de verificación (6 dígitos)')" />
             <x-text-input
                 id="code"
-                class="block mt-1 w-full text-center tracking-widest text-lg"
+                class="block mt-1 w-full max-w-full text-center tracking-[0.25em] sm:tracking-widest text-base sm:text-lg"
                 type="text"
                 name="code"
                 inputmode="numeric"
@@ -32,11 +32,11 @@
             <x-input-error :messages="$errors->get('code')" class="mt-2" />
         </div>
 
-        <div class="flex items-center justify-between mt-6">
-            <a href="{{ route('login') }}" class="underline text-sm text-gray-600 hover:text-gray-900">
+        <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 mt-6">
+            <a href="{{ route('login') }}" class="underline text-sm text-center sm:text-left text-gray-600 hover:text-gray-900">
                 Volver al login
             </a>
-            <x-primary-button>
+            <x-primary-button class="w-full sm:w-auto justify-center">
                 Verificar e Ingresar
             </x-primary-button>
         </div>
@@ -44,7 +44,7 @@
 
     <form method="POST" action="{{ route('verify-code.resend') }}" class="mt-4 pt-4 border-t border-gray-200 text-center">
         @csrf
-        <button type="submit" class="underline text-sm text-indigo-600 hover:text-indigo-800">
+        <button type="submit" class="underline text-sm font-medium text-[#3b5d50] hover:text-[#314d43]">
             Reenviar código
         </button>
     </form>
