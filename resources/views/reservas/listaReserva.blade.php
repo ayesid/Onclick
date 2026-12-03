@@ -1,184 +1,194 @@
 <!DOCTYPE html>
 <html lang="es">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-        <meta name="author" content="Untree.co">
-        <link rel="shortcut icon" href="img/logo_sinfondo.png">
-        <meta name="description" content="" />
-        <meta name="keywords" content="bootstrap, bootstrap4" />
-      
-        <!-- Bootstrap CSS -->
-        <link href="{{ asset('css/bootstrap.min.css') }}" rel="stylesheet">
-              <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
-              <link href="{{ asset('css/tiny-slider.css') }}" rel="stylesheet">
-              <link href="{{ asset('css/style.css') }}" rel="stylesheet">
-        <title>Centros Deportivos</title>
-      </head>
-      
-      <body>
-        <!-- Start Header/Navigation -->
-        <nav class="custom-navbar navbar navbar-expand-md navbar-dark bg-dark" aria-label="Furni navigation bar">
-          <div class="container">
-            <div class="hero-img-wrap">
-              <img src="{{asset('img/logo-removebg-preview.png')}}" class="img-fluid" style="width: 100px;">
-            </div>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarsFurni" aria-controls="navbarsFurni" aria-expanded="false" aria-label="Toggle navigation">
-              <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarsFurni">
-              <ul class="custom-navbar-nav navbar-nav ms-auto mb-2 mb-md-0">
-                <li><a class="nav-link" href="{{ route('home') }}">Inicio</a></li>
-                <li><a class="nav-link" href="{{ route('listaCentrosDeportivosuser') }}">Centros Deportivos</a></li>
-                <li><a class="nav-link" href="{{route('Nosotros')}}">Acerca De Nosotros</a></li>
-                <li><a class="nav-link" href="{{route('Servicios')}}">Servicios</a></li>
-              </ul>
-              <ul class="custom-navbar-cta navbar-nav mb-2 mb-md-0 ms-5">
-                <li><a class="nav-link"
-                   href="{{ route('Reservas.listar') }}"><img src="{{asset('images/cart.svg')}}"></a></li>
-                <div class="nav-link">
-                  <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-      
-                    <button type="submit" class=" btn btn-link" style="text-decoration: none;">
-                      {{ __('Cerrar Sesión') }}
-                    </button>
-      
-                </form>
-              </div>
-              </ul>
-            </div>
-          </div>
-        </nav>
-    <div class="container my-5">
-        <h1 class="text-center mb-4">Lista de Reservas</h1>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="shortcut icon" href="{{ asset('img/logo_sinfondo.png') }}">
+    <link href="{{ asset('css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="{{ asset('css/tiny-slider.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/style.css') }}" rel="stylesheet">
+    <title>Onclick | Mis Reservas y Comprobantes</title>
+</head>
+<body class="bg-light">
+    @include('partials.navbar-client')
 
-        @if(session('success'))
+    <div class="container my-5 reservas-page-container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <h1 class="h2 text-success mb-0">Mis Reservas y Comprobantes</h1>
+            <a href="{{ route('listaCentrosDeportivosuser') }}" class="btn btn-primary btn-sm">Nueva Reserva</a>
+        </div>
+
+        @if (session('success'))
             <div class="alert alert-success">{{ session('success') }}</div>
         @endif
-        <table class="table table-bordered">
-          <thead>
-              <tr>
-                  <th>ID</th>
-                  <th>Nombre</th>
-                  <th>Teléfono</th>
-                  <th>Email</th>
-                  <th>Fecha de Reserva</th>
-                  <th>Duración</th>
-                  <th>Cancha</th>
-                  <th>Acciones</th>
-              </tr>
-          </thead>
-          <tbody>
-              @foreach($reservas as $reserva)
-                  <tr>
-                      <td>{{ $reserva->id }}</td>
-                      <td>{{ $reserva->nombre_cliente }}</td>
-                      <td>{{ $reserva->telefono_cliente }}</td>
-                      <td>{{ $reserva->email_cliente }}</td>
-                      <td>{{ $reserva->fecha_reserva }}</td>
-                      <td>{{ $reserva->duracion }} hora(s)</td>
-                      <td>
-                        @if ($reserva->cancha)
-                            {{ $reserva->cancha->nombre }}
-                        @else
-                            Cancha no asignada
-                        @endif
-                    </td>
-                                          <td>
-                          <!-- Botón para editar -->
-                          <a href="{{ route('reservas.edit', $reserva->id) }}" class="btn btn-warning btn-sm">Editar</a>
-      
-                          <!-- Botón para eliminar -->
-                          <form action="{{ route('reservas.destroy', $reserva->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('¿Estás seguro de que deseas eliminar esta reserva?');">
-                              @csrf
-                              @method('DELETE')
-                              <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
-                          </form>
-                      </td>
-                  </tr>
-              @endforeach
-          </tbody>
-      </table>
-
-    </div> <br>
-    <br>
-
-
-
-
- <!-- Start Footer Section -->
- <footer class="footer-section bg-gradient" >
-    <div class="container relative">
-
-        <div class="sofa-img">
-            <img src="{{asset('img/dosjuga-removebg-preview.png')}}" alt="Image" class="img-fluid">
-        </div>
-
-        
-
-        <div class="row g-5 mb-5">
-            <div class="col-lg-4">
-                <div class="mb-4 footer-logo-wrap"><a href="#" class="footer-logo">Onclick<span><div class="hero-img-wrap">
-                    <img src="{{asset('img/logo-removebg-preview.png')}} " class="img-fluid" style="width: 100px;">
-    
-                </div></span></a>
-            </div>
-            <p>Tu mejor opción para reservar canchas sintéticas en Popayán. Fácil, rápido y conveniente.</p>
-
-                <ul class="list-unstyled custom-social">
-                    <li><a href="#"><span class="fa fa-brands fa-facebook-f"></span></a></li>
-                    <li><a href="#"><span class="fa fa-brands fa-twitter"></span></a></li>
-                    <li><a href="#"><span class="fa fa-brands fa-instagram"></span></a></li>
-                    <li><a href="#"><span class="fa fa-brands fa-linkedin"></span></a></li>
+        @if (session('warning'))
+            <div class="alert alert-warning">{{ session('warning') }}</div>
+        @endif
+        @if (isset($errors) && $errors->any())
+            <div class="alert alert-danger">
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
                 </ul>
             </div>
+        @endif
 
-            <div class="col-lg-8">
-                <div class="row links-wrap">
-                  <div class="col-6 col-sm-6 col-md-3">
-                    <ul class="list-unstyled">
-                      <li><a href="#">Acerca de Nosotros</a></li>
-                      <li><a href="#">Servicios</a></li>
-                      <li><a href="#">Blog</a></li>
-                      <li><a href="#">Contacto</a></li>
-                    </ul>
-                  </div>
-      
-                  <div class="col-6 col-sm-6 col-md-3">
-                    <ul class="list-unstyled">
-                      <li><a href="#">Términos y Condiciones</a></li>
-                      <li><a href="#">Política de Privacidad</a></li>
-                      <li><a href="#">Soporte</a></li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
+        <div class="card shadow-sm">
+            <div class="card-body table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Sede / Cancha</th>
+                            <th>Fecha y Hora</th>
+                            <th>Duración</th>
+                            <th>Total</th>
+                            <th>Estado Reserva</th>
+                            <th>Pago</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($reservas as $reserva)
+                            @php($estadoPago = $reserva->pago?->estado ?? ucfirst($reserva->factura?->estado_pago ?? $reserva->factura?->estadodepago ?? 'Pendiente'))
+                            @php($metodoPago = $reserva->pago?->metodo_pago ?? ucfirst($reserva->factura?->metodo_pago ?? 'Efectivo'))
+                            @php($pagoPendiente = strtolower($estadoPago) === 'pendiente' && $reserva->estado !== 'cancelada')
+                            <tr>
+                                <td>
+                                    <strong>{{ $reserva->codigo_comprobante ?? '#'.$reserva->id }}</strong>
+                                    @if ($reserva->pago?->codigo_transaccion)
+                                        <br><small class="text-muted">{{ $reserva->pago->codigo_transaccion }}</small>
+                                    @endif
+                                </td>
+                                <td>
+                                    {{ $reserva->cancha?->centroDeportivo?->nombre ?? '-' }}<br>
+                                    <small class="text-muted">{{ $reserva->cancha?->nombre ?? 'Cancha no asignada' }}</small>
+                                </td>
+                                <td>{{ optional($reserva->fecha_reserva)->format('d/m/Y H:i') }}</td>
+                                <td>{{ $reserva->duracion }} hora(s)</td>
+                                <td>$ {{ number_format((float) $reserva->total_precio, 0, ',', '.') }}</td>
+                                <td>
+                                    <span class="badge bg-{{ $reserva->estado === 'cancelada' ? 'danger' : 'success' }}">
+                                        {{ ucfirst($reserva->estado) }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ strtolower($estadoPago) === 'pagado' ? 'success' : (strtolower($estadoPago) === 'reembolsado' ? 'info' : 'warning text-dark') }}">
+                                        {{ $estadoPago }}
+                                    </span>
+                                    <br><small class="text-muted">{{ $metodoPago }}</small>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                        @if ($pagoPendiente)
+                                            <button
+                                                type="button"
+                                                class="btn btn-success btn-sm js-pay-now-btn"
+                                                data-reserva-id="{{ $reserva->id }}"
+                                                data-codigo="{{ $reserva->codigo_comprobante ?? '#'.$reserva->id }}"
+                                                data-monto="$ {{ number_format((float) $reserva->total_precio, 0, ',', '.') }}"
+                                            >
+                                                Pagar Ahora
+                                            </button>
+                                        @endif
 
-        </div>
+                                        <a href="{{ route('reservas.comprobante', $reserva->id) }}" class="btn btn-outline-primary btn-sm">
+                                            Comprobante
+                                        </a>
 
-        <div class="border-top copyright">
-            <div class="row pt-4">
-              <div class="col-lg-6">
-                <p class="mb-2 text-center text-lg-start">© 2024 Onclick Reservas. Todos los derechos reservados.</p>
-              </div>
-    
-              <div class="col-lg-6 text-center text-lg-end">
-                <ul class="list-unstyled d-inline-flex ms-auto">
-                  <li class="me-4"><a href="#">Términos</a></li>
-                  <li class="me-4"><a href="#">Privacidad</a></li>
-                  <li><a href="#">Contacto</a></li>
-                </ul>
-              </div>
+                                        @if ($reserva->estado !== 'cancelada')
+                                            <form action="{{ route('reservas.cancelar', $reserva->id) }}" method="POST" class="d-inline" onsubmit="return askCancelMotivo(this);">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="hidden" name="motivo_cancelacion" value="">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">Cancelar</button>
+                                            </form>
+                                        @endif
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">Aún no has realizado reservas.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
-          </div>
-
+        </div>
     </div>
-</footer>
-<!-- End Footer Section -->	
-<script src="js/bootstrap.bundle.min.js"></script>
-<script src="js/tiny-slider.js"></script>
-<script src="js/custom.js"></script>
-    <script src="{{ asset('js/bootstrap.bundle.min.js') }}"></script>
+
+    <!-- Modal Simular Pago Posterior -->
+    <div class="modal fade" id="payNowModal" tabindex="-1" aria-labelledby="payNowModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="POST" id="payNowForm" action="">
+                    @csrf
+                    <div class="modal-header bg-success text-white">
+                        <h2 class="modal-title h5 mb-0" id="payNowModalLabel">Simular Pago de Reserva</h2>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="small mb-3">
+                            Reserva: <strong id="payModalCodigo"></strong> &middot;
+                            Total a pagar: <strong class="text-success" id="payModalMonto"></strong>
+                        </p>
+                        <div class="mb-3">
+                            <label for="pay_metodo_pago" class="form-label small fw-semibold">Método de Pago Digital</label>
+                            <select name="metodo_pago" id="pay_metodo_pago" class="form-select" required>
+                                <option value="Nequi">Nequi</option>
+                                <option value="Daviplata">Daviplata</option>
+                                <option value="PSE">PSE</option>
+                                <option value="Tarjeta">Tarjeta Crédito / Débito</option>
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <label for="pay_referencia_pago" class="form-label small fw-semibold" id="payRefLabel">Número celular o referencia</label>
+                            <input type="text" name="referencia_pago" id="pay_referencia_pago" class="form-control" placeholder="Ej. 3001234567" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+                        <button type="submit" class="btn btn-success">Simular Pago Ahora</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @include('partials.footer-onclick')
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function askCancelMotivo(form) {
+            const motivo = window.prompt('Indica el motivo de la cancelación (mínimo 5 caracteres):');
+            if (!motivo || motivo.trim().length < 5) {
+                return false;
+            }
+            form.querySelector('input[name="motivo_cancelacion"]').value = motivo.trim();
+            return true;
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const modalEl = document.getElementById('payNowModal');
+            if (!modalEl) return;
+            const payModal = new bootstrap.Modal(modalEl);
+            const payForm = document.getElementById('payNowForm');
+            const payCodigo = document.getElementById('payModalCodigo');
+            const payMonto = document.getElementById('payModalMonto');
+
+            document.querySelectorAll('.js-pay-now-btn').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    const id = button.getAttribute('data-reserva-id');
+                    payForm.action = '/reservas/' + encodeURIComponent(id) + '/simular-pago';
+                    payCodigo.textContent = button.getAttribute('data-codigo');
+                    payMonto.textContent = button.getAttribute('data-monto');
+                    payModal.show();
+                });
+            });
+        });
+    </script>
 </body>
 </html>

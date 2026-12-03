@@ -8,7 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 class Departamento extends Model
 {
     use HasFactory;
-    public function municipios(){
-        return $this->hasMany('App\Models\Municipio');
+
+    protected $fillable = ['nombre', 'codigo'];
+
+    public function municipios()
+    {
+        return $this->hasMany(Municipio::class);
     }
 }

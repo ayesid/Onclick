@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'timezone' => env('America/Bogota', 'UTC'),
+    'timezone' => env('APP_TIMEZONE', 'America/Bogota'),
 
     /*
     |--------------------------------------------------------------------------

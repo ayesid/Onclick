@@ -8,8 +8,12 @@ use Illuminate\Database\Eloquent\Model;
 class Municipio extends Model
 {
     use HasFactory;
-    public function departamento(){
-        return $this->belongsTo('App\Models\Departamento');
+
+    protected $fillable = ['codigo', 'nombre', 'departamento_id'];
+
+    public function departamento()
+    {
+        return $this->belongsTo(Departamento::class);
     }
 
     public function persona()//uno a uno

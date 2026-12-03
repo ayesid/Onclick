@@ -1,6 +1,7 @@
 @extends('admin.layouts.app')
+
 @section('content')
-    <div class="container py-5">
+    <div class="container py-4">
         @component('components.card-form', [
             'titulo' => 'Crear Cancha',
             'show' => false,
@@ -8,28 +9,39 @@
             <form action="{{ route('canchas.store') }}" method="post" enctype="multipart/form-data">
                 @csrf
                 <div class="mb-3">
+                    <label for="centro_deportivo_id" class="form-label">Centro Deportivo (Sede)</label>
                     <select class="form-control" id="centro_deportivo_id" name="centro_deportivo_id" required>
                         <option value="">Seleccione un centro deportivo</option>
                         @foreach ($centrosDeportivos as $centro)
-                            <option value="{{ $centro->id }}">{{ $centro->nombre }}</option>
+                            <option value="{{ $centro->id }}" {{ old('centro_deportivo_id') == $centro->id ? 'selected' : '' }}>
+                                {{ $centro->nombre }} — {{ $centro->municipio?->nombre ?? 'Sin ciudad' }}
+                            </option>
                         @endforeach
                     </select>
                 </div>
 
                 <div class="mb-3">
-                    <input type="text" id="nombre" name="nombre" class="form-control" placeholder="Nombre de cancha" required>
+                    <label for="nombre" class="form-label">Nombre de la cancha</label>
+                    <input type="text" id="nombre" name="nombre" class="form-control" placeholder="Nombre de cancha" value="{{ old('nombre') }}" required>
                 </div>
-            
+
                 <div class="mb-3">
-                    <input type="number" id="precio" name="precio" class="form-control" placeholder="Precio $" min="0" required>
+                    <label for="precio" class="form-label">Precio por hora ($ COP)</label>
+                    <input type="number" id="precio" name="precio" class="form-control" placeholder="Precio $" min="1000" value="{{ old('precio') }}" required>
                 </div>
+
                 <div class="mb-3">
+                    <label for="imagen" class="form-label">Imagen</label>
                     <input type="file" name="imagen" accept="image/*" id="imagen" class="form-control">
                 </div>
+
                 <div class="mb-3">
-                    <textarea id="descripcion" name="descripcion" class="form-control" placeholder="Descripción"></textarea>
+                    <label for="descripcion" class="form-label">Descripción</label>
+                    <textarea id="descripcion" name="descripcion" class="form-control" placeholder="Descripción">{{ old('descripcion') }}</textarea>
                 </div>
+
                 <button type="submit" class="btn btn-primary">Guardar datos</button>
+                <a href="{{ route('canchas.listar') }}" class="btn btn-secondary">Ver Canchas</a>
             </form>
         @endcomponent
     </div>

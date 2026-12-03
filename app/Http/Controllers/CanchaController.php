@@ -2,184 +2,186 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\Auth;
+use App\Models\Cancha;
 use App\Models\CentroDeportivo;
-use App\Models\Cancha; 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use PhpParser\Node\Expr\FuncCall;
+use Illuminate\View\View;
 
 class CanchaController extends Controller
 {
-    
-
-    public function CanchasUser(Request $request)
+    public function CanchasUser(Request $request): View|RedirectResponse
     {
-       
-        $centroDeportivoId = $request->input('centro_deportivo_id');
-        $centroDeportivo = CentroDeportivo::with('canchas')->find($centroDeportivoId);
-    
-        if (!$centroDeportivo) {
-            return redirect()->route('homes')->with('error', 'Centro deportivo no encontrado');
+        $centroDeportivoId = $request->integer('centro_deportivo_id');
+        $centroDeportivo = CentroDeportivo::with([
+            'municipio',
+            'canchas' => fn ($query) => $query->where('activo', true)->orderBy('nombre'),
+        ])->where('activo', true)->find($centroDeportivoId);
+
+        if (! $centroDeportivo) {
+            return redirect()
+                ->route('listaCentrosDeportivosWelcome')
+                ->with('error', 'Centro deportivo no encontrado o inactivo.');
         }
-    
+
         $canchas = $centroDeportivo->canchas;
-    
+
         return view('canchas', compact('centroDeportivo', 'canchas'));
     }
-    
-    
 
-    
-    public function listarCanchas(Request $request) { //inicio sesion
-        if (!auth()->check()) {
-            return redirect()->route('login');
+    public function listarCanchas(Request $request): View|RedirectResponse
+    {
+        $centroDeportivoId = $request->integer('centro_deportivo_id');
+        $centroDeportivo = CentroDeportivo::with('municipio')
+            ->where('activo', true)
+            ->find($centroDeportivoId);
+
+        if (! $centroDeportivo) {
+            return redirect()
+                ->route('listaCentrosDeportivosuser')
+                ->with('error', 'Selecciona una sede activa para ver sus canchas.');
         }
-        $centroDeportivoId = $request->input('centro_deportivo_id'); 
-        $canchas = Cancha::where('centro_deportivo_id', $centroDeportivoId)->get();
-        $centroDeportivo = CentroDeportivo::find($centroDeportivoId);
-    
+
+        $canchas = Cancha::with('centroDeportivo.municipio')
+            ->where('centro_deportivo_id', $centroDeportivo->id)
+            ->where('activo', true)
+            ->orderBy('nombre')
+            ->get();
+
         return view('onclick.nosotros.listaCancha', compact('canchas', 'centroDeportivo'));
     }
-    
-    
-    
 
-    public function listar(Request $request) //super admin
+    public function listar(Request $request): View
     {
-        if (!auth()->check()) {
-            return redirect()->route('login');
-        }
-        $centrosDeportivos = CentroDeportivo::all();
-        $canchas = Cancha::all();
-        return view('admin.SuperAdmin.canchas.listaCancha', compact('centrosDeportivos', 'canchas'));
+        $centrosDeportivos = CentroDeportivo::with('municipio')->orderBy('nombre')->get();
+        $query = Cancha::with('centroDeportivo.municipio')->orderBy('nombre');
 
+        if ($request->filled('centro_deportivo_id')) {
+            $query->where('centro_deportivo_id', $request->integer('centro_deportivo_id'));
+        }
+
+        $canchas = $query->get();
+
+        return view('admin.SuperAdmin.canchas.listaCancha', compact('centrosDeportivos', 'canchas'));
     }
 
-
-
-
-    public function create(Request $request)
-
+    public function create(): View
     {
-        if (!auth()->check()) {
-            return redirect()->route('login');
-        }
-        $centrosDeportivos = CentroDeportivo::all();
+        $centrosDeportivos = CentroDeportivo::with('municipio')
+            ->where('activo', true)
+            ->orderBy('nombre')
+            ->get();
+
         return view('admin.SuperAdmin.canchas.create', compact('centrosDeportivos'));
     }
 
-
-
-
-    public function store(Request $request)
-{
-    if (!auth()->check()) {
-        return redirect()->route('login');
-    }
-    $request->validate([
-        'imagen' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-    ]);
-
-    $cancha = new Cancha();
-    $cancha->nombre = $request->nombre;
-    $cancha->precio = $request->precio;
-    $cancha->centro_deportivo_id = $request->centro_deportivo_id;
-    $cancha->descripcion = $request->descripcion;
-
-    if ($request->hasFile('imagen')) {
-        $file = $request->file('imagen');
-        $nombreArchivo = time() . '_' . $file->getClientOriginalName();
-        
-        $file->move(public_path('img'), $nombreArchivo);
-        $cancha->imagen = $nombreArchivo; // Guarda el nombre de la imagen en la base de datos
-    }
-
-    $cancha->save();
-
-    return redirect()->back()->with('success', 'Cancha creada con éxito.');
-}
-
-    
-
-
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function store(Request $request): RedirectResponse
     {
-        //
-    }
+        $validated = $request->validate([
+            'centro_deportivo_id' => ['required', 'integer', 'exists:centro_deportivos,id'],
+            'nombre' => ['required', 'string', 'max:255'],
+            'precio' => ['required', 'integer', 'min:1000'],
+            'descripcion' => ['nullable', 'string', 'max:1000'],
+            'imagen' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
+        ]);
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        if (!auth()->check()) {
-            return redirect()->route('login');
+        $nombreArchivo = 'can1.jpg';
+        if ($request->hasFile('imagen')) {
+            $file = $request->file('imagen');
+            $nombreArchivo = time().'_'.$file->getClientOriginalName();
+            $file->move(public_path('img'), $nombreArchivo);
         }
+
+        Cancha::create([
+            'centro_deportivo_id' => $validated['centro_deportivo_id'],
+            'nombre' => $validated['nombre'],
+            'precio' => $validated['precio'],
+            'descripcion' => $validated['descripcion'] ?? '',
+            'imagen' => $nombreArchivo,
+            'activo' => true,
+        ]);
+
+        return redirect()
+            ->route('canchas.listar')
+            ->with('success', 'Cancha creada con éxito.');
+    }
+
+    public function show(string $id): RedirectResponse
+    {
+        return redirect()->route('canchas.edit', $id);
+    }
+
+    public function edit(string $id): View
+    {
         $cancha = Cancha::findOrFail($id);
-        $centrosDeportivos = CentroDeportivo::all();
+        $centrosDeportivos = CentroDeportivo::with('municipio')
+            ->where('activo', true)
+            ->orderBy('nombre')
+            ->get();
+
         return view('admin.SuperAdmin.canchas.edit', compact('cancha', 'centrosDeportivos'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, $id)
+    public function update(Request $request, string $id): RedirectResponse
     {
-
-        if (!auth()->check()) {
-            return redirect()->route('login');
-        }
-        
-        $request->validate([
-            'centro_deportivo_id' => 'required|exists:centro_deportivos,id',
-            'nombre' => 'required|string|max:255',
-            'precio' => 'required|numeric|min:0',
-            'descripcion' => 'nullable|string',
-            'imagen' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+        $validated = $request->validate([
+            'centro_deportivo_id' => ['required', 'integer', 'exists:centro_deportivos,id'],
+            'nombre' => ['required', 'string', 'max:255'],
+            'precio' => ['required', 'integer', 'min:1000'],
+            'descripcion' => ['nullable', 'string', 'max:1000'],
+            'imagen' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
         ]);
-    
+
         $cancha = Cancha::findOrFail($id);
-        $cancha->centro_deportivo_id = $request->centro_deportivo_id;
-        $cancha->nombre = $request->nombre;
-        $cancha->precio = $request->precio;
-        $cancha->descripcion = $request->descripcion;
-    
-        // Manejo de la imagen (si se sube una nueva imagen)
+        $data = [
+            'centro_deportivo_id' => $validated['centro_deportivo_id'],
+            'nombre' => $validated['nombre'],
+            'precio' => $validated['precio'],
+            'descripcion' => $validated['descripcion'] ?? '',
+        ];
+
         if ($request->hasFile('imagen')) {
             $file = $request->file('imagen');
-            $nombreArchivo = time() . '_' . $file->getClientOriginalName();
+            $nombreArchivo = time().'_'.$file->getClientOriginalName();
             $file->move(public_path('img'), $nombreArchivo);
-            $cancha->imagen = $nombreArchivo;
+            $data['imagen'] = $nombreArchivo;
         }
-    
-        $cancha->save();
-    
-        return redirect()->route('canchas.listar')->with('success', 'Cancha actualizada exitosamente');
+
+        $cancha->update($data);
+
+        return redirect()
+            ->route('canchas.listar')
+            ->with('success', 'Cancha actualizada exitosamente.');
     }
-    
- 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+
+    public function toggleEstado(string $id): RedirectResponse
     {
-        if (!auth()->check()) {
-            return redirect()->route('login');
-        }
+        $cancha = Cancha::findOrFail($id);
+        $cancha->forceFill(['activo' => ! $cancha->activo])->save();
+
+        $estadoTexto = $cancha->activo ? 'activada' : 'puesta en mantenimiento';
+
+        return redirect()
+            ->route('canchas.listar')
+            ->with('success', "La cancha {$cancha->nombre} fue {$estadoTexto}.");
+    }
+
+    public function destroy(string $id): RedirectResponse
+    {
         $cancha = Cancha::findOrFail($id);
 
-        // Eliminar la imagen asociada si existe
-        if ($cancha->imagen && file_exists(public_path('img/' . $cancha->imagen))) {
-            unlink(public_path('img/' . $cancha->imagen));
+        if ($cancha->reservas()->exists()) {
+            $cancha->forceFill(['activo' => false])->save();
+
+            return redirect()
+                ->route('canchas.listar')
+                ->with('success', 'La cancha tiene reservas asociadas, por lo que fue desactivada para conservar el historial.');
         }
 
-        // Eliminar la cancha
         $cancha->delete();
 
-        return redirect()->route('canchas.listar')->with('success', 'Cancha eliminada con éxito.');
+        return redirect()
+            ->route('canchas.listar')
+            ->with('success', 'Cancha eliminada con éxito.');
     }
 }

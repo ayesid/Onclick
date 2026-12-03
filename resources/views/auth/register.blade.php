@@ -44,16 +44,36 @@
                 required autofocus autocomplete="direccion" />
             <x-input-error :messages="$errors->get('direccion')" class="mt-2" />
         </div>
-        <!-- municipios -->
-        <div>
-            <x-input-label for="municipio_id" :value="__('Municipio')" />
-            <select id="municipio_id" name="municipio_id" class="block mt-1 w-full" required autofocus>
-                <option value="">Selecciona un municipio</option>
-                @foreach ($municipios as $municipio)
-                    <option value="{{ $municipio->id }}" {{ old('municipio_id') == $municipio->id ? 'selected' : '' }}>
-                        {{ $municipio->nombre }}
+        <!-- departamento -->
+        <div class="mt-4">
+            <x-input-label for="departamento_id" :value="__('Departamento')" />
+            <select
+                id="departamento_id"
+                name="departamento_id"
+                class="border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm block mt-1 w-full"
+                required
+            >
+                <option value="">Selecciona un departamento</option>
+                @foreach ($departamentos as $departamento)
+                    <option value="{{ $departamento->id }}" {{ old('departamento_id') == $departamento->id ? 'selected' : '' }}>
+                        {{ $departamento->nombre }}
                     </option>
                 @endforeach
+            </select>
+            <x-input-error :messages="$errors->get('departamento_id')" class="mt-2" />
+        </div>
+
+        <!-- municipios -->
+        <div class="mt-4">
+            <x-input-label for="municipio_id" :value="__('Municipio')" />
+            <select
+                id="municipio_id"
+                name="municipio_id"
+                class="border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 focus:border-indigo-500 dark:focus:border-indigo-600 focus:ring-indigo-500 dark:focus:ring-indigo-600 rounded-md shadow-sm block mt-1 w-full"
+                required
+                disabled
+            >
+                <option value="">Primero selecciona un departamento</option>
             </select>
             <x-input-error :messages="$errors->get('municipio_id')" class="mt-2" />
         </div>
@@ -97,4 +117,44 @@
 
         </div>
     </form>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const municipiosPorDepartamento = @json($municipiosPorDepartamento);
+            const departamentoSelect = document.getElementById('departamento_id');
+            const municipioSelect = document.getElementById('municipio_id');
+            const oldMunicipioId = @json(old('municipio_id'));
+
+            function renderMunicipios(departamentoId, selectedMunicipioId = '') {
+                const municipios = municipiosPorDepartamento[departamentoId] || [];
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.textContent = municipios.length
+                    ? 'Selecciona un municipio'
+                    : 'Primero selecciona un departamento';
+
+                const options = [placeholder];
+                municipios.forEach(function (municipio) {
+                    const option = document.createElement('option');
+                    option.value = String(municipio.id);
+                    option.textContent = municipio.nombre;
+                    if (String(selectedMunicipioId) === String(municipio.id)) {
+                        option.selected = true;
+                    }
+                    options.push(option);
+                });
+
+                municipioSelect.replaceChildren(...options);
+                municipioSelect.disabled = municipios.length === 0;
+            }
+
+            departamentoSelect.addEventListener('change', function () {
+                renderMunicipios(departamentoSelect.value);
+            });
+
+            if (departamentoSelect.value) {
+                renderMunicipios(departamentoSelect.value, oldMunicipioId || '');
+            }
+        });
+    </script>
 </x-guest-layout>

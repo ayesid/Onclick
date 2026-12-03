@@ -2,169 +2,191 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\centroDeportivo;
+use App\Models\CentroDeportivo;
 use App\Models\Municipio;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class CentroDeportivoController extends Controller
 {
-
-    public function listaCentrosDeportivosWelcome()
+    public function listaCentrosDeportivosWelcome(Request $request): View
     {
-        $centrosDeportivos = CentroDeportivo::all();
-        return view('listaCentrosDeportivosWelcome', compact('centrosDeportivos'));
+        $centrosDeportivos = $this->filterPublicSedes($request);
+        $ciudades = $this->getAvailableCities();
+        $ciudadSeleccionada = $request->string('ciudad')->toString();
+
+        return view('listaCentrosDeportivosWelcome', compact('centrosDeportivos', 'ciudades', 'ciudadSeleccionada'));
     }
 
-
-
-    public function listaCentrosDeportivos()
+    public function listaCentrosDeportivos(): View
     {
-        if (!auth()->check()) {
-            return redirect()->route('login');
-        }
-        $centrosDeportivos = CentroDeportivo::all();
+        $centrosDeportivos = CentroDeportivo::with('municipio.departamento')
+            ->orderBy('nombre')
+            ->get();
+
         return view('admin.SuperAdmin.listaCentrosDeportivos', compact('centrosDeportivos'));
     }
 
-
-    public function listaCentrosDeportivosuser()
+    public function listaCentrosDeportivosuser(Request $request): View
     {
-        if (!auth()->check()) {
-            return redirect()->route('login');
-        }
-        $centrosDeportivos = CentroDeportivo::all();
-        return view('onclick.nosotros.listaCentrosDeportivosWelcome', compact('centrosDeportivos'));
+        $centrosDeportivos = $this->filterPublicSedes($request);
+        $ciudades = $this->getAvailableCities();
+        $ciudadSeleccionada = $request->string('ciudad')->toString();
+
+        return view('onclick.nosotros.listaCentrosDeportivosWelcome', compact('centrosDeportivos', 'ciudades', 'ciudadSeleccionada'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
+    public function create(): View
     {
-        if (!auth()->check()) {
-            return redirect()->route('login');
-        }
-        $municipios = Municipio::all(); // Obtiene todos los municipios
-        return view('admin.SuperAdmin.create', compact('municipios')); // Pasa los municipios a la vista
-        // return view('admin.SuperAdmin.create');
+        $municipios = Municipio::with('departamento')->orderBy('nombre')->get();
 
+        return view('admin.SuperAdmin.create', compact('municipios'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        if (!auth()->check()) {
-            return redirect()->route('login');
-        }
-        $request->validate([
-
-            'imagen' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-
+        $validated = $request->validate([
+            'nombre' => ['required', 'string', 'max:255'],
+            'direccion' => ['required', 'string', 'max:255', 'unique:centro_deportivos,direccion'],
+            'telefono' => ['required', 'string', 'max:30'],
+            'numero_canchas' => ['required', 'integer', 'min:1'],
+            'municipio_id' => ['required', 'integer', 'exists:municipios,id'],
+            'descripcion' => ['nullable', 'string', 'max:1000'],
+            'parqueadero' => ['required', Rule::in(['si', 'no'])],
+            'imagen' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
         ]);
 
-        $centrosDeportivo = new CentroDeportivo();
-        $centrosDeportivo->nombre = $request->nombre;
-        $centrosDeportivo->direccion = $request->direccion;
-        $centrosDeportivo->telefono = $request->telefono;
-        $centrosDeportivo->numero_canchas = $request->numero_canchas;
-
+        $imageName = 'estadio1.webp';
         if ($request->hasFile('imagen')) {
             $image = $request->file('imagen');
-            $imageName = time() . '.' . $image->getClientOriginalExtension();
+            $imageName = time().'_'.$image->getClientOriginalName();
             $image->move(public_path('img'), $imageName);
-            $centrosDeportivo->imagen = $imageName;
         }
-        $centrosDeportivo->municipio_id = $request->municipio_id;
-        $centrosDeportivo->descripcion = $request->descripcion;
-        $centrosDeportivo->parqueadero = $request->parqueadero;
 
-        // Guardar el objeto en la base de datos
-        $centrosDeportivo->save();
+        CentroDeportivo::create([
+            'nombre' => $validated['nombre'],
+            'direccion' => $validated['direccion'],
+            'telefono' => $validated['telefono'],
+            'numero_canchas' => $validated['numero_canchas'],
+            'municipio_id' => $validated['municipio_id'],
+            'descripcion' => $validated['descripcion'] ?? '',
+            'parqueadero' => $validated['parqueadero'],
+            'imagen' => $imageName,
+            'activo' => true,
+        ]);
 
-        // Redireccionar con un mensaje de éxito
-        return redirect()->back()->with('success', 'Centro deportivo creado con éxito.');
+        return redirect()
+            ->route('centroDeportivo.listar')
+            ->with('success', 'Centro deportivo creado con éxito.');
     }
 
-
-    // public function show(string $id)
-    // {
-    //       // Obtiene el centro deportivo
-    // $centroDeportivo = CentroDeportivo::findOrFail($id);
-
-    // // Obtiene las canchas asociadas
-    // $canchas = $centroDeportivo->canchas;
-
-    // return view('canchas.show', compact('centroDeportivo', 'canchas'));
-    // }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function edit(string $id): View
     {
-
-        if (!auth()->check()) {
-            return redirect()->route('login');
-        }
         $centroDeportivo = CentroDeportivo::findOrFail($id);
-        $municipios = Municipio::all();
+        $municipios = Municipio::with('departamento')->orderBy('nombre')->get();
+
         return view('admin.SuperAdmin.edit', compact('centroDeportivo', 'municipios'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(Request $request, string $id): RedirectResponse
     {
-        if (!auth()->check()) {
-            return redirect()->route('login');
-        }
-        $request->validate([
-            'imagen' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        $centroDeportivo = CentroDeportivo::findOrFail($id);
+
+        $validated = $request->validate([
+            'nombre' => ['required', 'string', 'max:255'],
+            'direccion' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('centro_deportivos', 'direccion')->ignore($centroDeportivo->id),
+            ],
+            'telefono' => ['required', 'string', 'max:30'],
+            'numero_canchas' => ['required', 'integer', 'min:1'],
+            'municipio_id' => ['required', 'integer', 'exists:municipios,id'],
+            'descripcion' => ['nullable', 'string', 'max:1000'],
+            'parqueadero' => ['required', Rule::in(['si', 'no'])],
+            'activo' => ['nullable', 'boolean'],
+            'imagen' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
         ]);
 
-        // Obtener el centro deportivo a actualizar
-        $centroDeportivo = CentroDeportivo::findOrFail($id);
-        $centroDeportivo->nombre = $request->nombre;
-        $centroDeportivo->direccion = $request->direccion;
-        $centroDeportivo->telefono = $request->telefono;
-        $centroDeportivo->numero_canchas = $request->numero_canchas;
-        $centroDeportivo->descripcion = $request->descripcion;
-        $centroDeportivo->municipio_id = $request->municipio_id;
-        $centroDeportivo->parqueadero = $request->parqueadero;
+        $data = [
+            'nombre' => $validated['nombre'],
+            'direccion' => $validated['direccion'],
+            'telefono' => $validated['telefono'],
+            'numero_canchas' => $validated['numero_canchas'],
+            'municipio_id' => $validated['municipio_id'],
+            'descripcion' => $validated['descripcion'] ?? '',
+            'parqueadero' => $validated['parqueadero'],
+            'activo' => $request->boolean('activo', $centroDeportivo->activo),
+        ];
 
-        // Actualizar la imagen solo si se subió una nueva
         if ($request->hasFile('imagen')) {
             $image = $request->file('imagen');
-            $imageName = time() . '.' . $image->getClientOriginalExtension();
+            $imageName = time().'_'.$image->getClientOriginalName();
             $image->move(public_path('img'), $imageName);
-            $centroDeportivo->imagen = $imageName;
+            $data['imagen'] = $imageName;
         }
-        $centroDeportivo->save();
 
-        return redirect()->route('centroDeportivo.listar')->with('success', 'Centro deportivo actualizado con éxito.');
+        $centroDeportivo->update($data);
+
+        return redirect()
+            ->route('centroDeportivo.listar')
+            ->with('success', 'Centro deportivo actualizado con éxito.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function toggleEstado(string $id): RedirectResponse
     {
-        if (!auth()->check()) {
-            return redirect()->route('login');
-        }
+        $centroDeportivo = CentroDeportivo::findOrFail($id);
+        $centroDeportivo->forceFill(['activo' => ! $centroDeportivo->activo])->save();
+
+        $estadoTexto = $centroDeportivo->activo ? 'activada' : 'desactivada';
+
+        return redirect()
+            ->route('centroDeportivo.listar')
+            ->with('success', "La sede {$centroDeportivo->nombre} fue {$estadoTexto}.");
+    }
+
+    public function destroy(string $id): RedirectResponse
+    {
         $centroDeportivo = CentroDeportivo::findOrFail($id);
 
-        // Eliminar la imagen asociada si existe
-        if ($centroDeportivo->imagen && file_exists(public_path('img/' . $centroDeportivo->imagen))) {
-            unlink(public_path('img/' . $centroDeportivo->imagen));
+        if ($centroDeportivo->canchas()->exists()) {
+            $centroDeportivo->forceFill(['activo' => false])->save();
+
+            return redirect()
+                ->route('centroDeportivo.listar')
+                ->with('success', 'La sede tiene canchas asociadas, por lo que fue desactivada para conservar la integridad de los datos.');
         }
 
-        // Eliminar el centro deportivo
         $centroDeportivo->delete();
 
-        return redirect()->route('centroDeportivo.listar')->with('success', 'Centro deportivo eliminado con éxito.');
+        return redirect()
+            ->route('centroDeportivo.listar')
+            ->with('success', 'Centro deportivo eliminado con éxito.');
+    }
+
+    private function filterPublicSedes(Request $request)
+    {
+        $query = CentroDeportivo::with('municipio.departamento')
+            ->where('activo', true)
+            ->orderBy('nombre');
+
+        if ($request->filled('ciudad')) {
+            $ciudad = $request->string('ciudad')->toString();
+            $query->whereHas('municipio', fn ($q) => $q->where('nombre', $ciudad));
+        }
+
+        return $query->get();
+    }
+
+    private function getAvailableCities()
+    {
+        return Municipio::whereHas('centroDeportivo', fn ($q) => $q->where('activo', true))
+            ->orderBy('nombre')
+            ->pluck('nombre')
+            ->unique()
+            ->values();
     }
 }
