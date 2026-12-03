@@ -14,12 +14,12 @@
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
-        <div class="flex items-center justify-between mt-6">
-            <a href="{{ route('login') }}" class="underline text-sm text-gray-600 hover:text-gray-900">
+        <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 mt-6">
+            <a href="{{ route('login') }}" class="underline text-sm text-center sm:text-left text-gray-600 hover:text-gray-900">
                 Volver al login
             </a>
 
-            <x-primary-button>
+            <x-primary-button class="w-full sm:w-auto justify-center">
                 Enviar código
             </x-primary-button>
         </div>

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="shortcut icon" href="{{ asset('img/logo_sinfondo.png') }}">
     <link href="{{ asset('css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
@@ -29,7 +29,7 @@
 
             <div class="row mt-4">
                 @forelse ($canchas as $cancha)
-                    <div class="col-12 col-md-4 mb-4">
+                    <div class="col-12 col-sm-6 col-lg-4 mb-4">
                         <div class="card h-100">
                             <a href="{{ route('reservas.create', ['cancha_id' => $cancha->id]) }}">
                                 <img src="{{ asset('img/' . ($cancha->imagen ?: 'can1.jpg')) }}" class="card-img-top" alt="{{ $cancha->nombre }}" style="height: 240px; object-fit: cover;">

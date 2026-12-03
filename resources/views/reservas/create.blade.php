@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="shortcut icon" href="{{ asset('img/logo_sinfondo.png') }}">
     <link href="{{ asset('css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
@@ -115,7 +115,7 @@
                             @foreach ($bloques as $bloque)
                                 @php($estado = $bloque['estado'])
                                 @php($libre = $estado === 'disponible')
-                                <div class="col-6 col-sm-4">
+                                <div class="col-6 col-sm-4 col-md-3">
                                     <button
                                         type="button"
                                         class="btn w-100 py-2 {{ $libre ? 'btn-outline-success js-open-slot-modal' : ($estado === 'reservado' ? 'slot-btn-occupied' : 'slot-btn-past') }}"
@@ -142,7 +142,7 @@
 
     <!-- Modal de Confirmación de Reserva y Simulación de Pago -->
     <div class="modal fade" id="bookingConfirmModal" tabindex="-1" aria-labelledby="bookingConfirmModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content">
                 <form action="{{ route('reservas.store') }}" method="POST" id="confirmBookingForm">
                     @csrf
@@ -247,9 +247,9 @@
                         </div>
                     </div>
 
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" id="modalSubmitBtn" class="btn btn-primary fw-semibold">
+                    <div class="modal-footer flex-column-reverse flex-sm-row gap-2">
+                        <button type="button" class="btn btn-outline-secondary w-100 w-sm-auto" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" id="modalSubmitBtn" class="btn btn-primary fw-semibold w-100 w-sm-auto">
                             Simular Pago y Confirmar Reserva
                         </button>
                     </div>
@@ -407,7 +407,7 @@
                 currentBloques = Array.isArray(bloques) ? bloques : [];
                 const nodes = currentBloques.map(function (bloque) {
                     const col = document.createElement('div');
-                    col.className = 'col-6 col-sm-4';
+                    col.className = 'col-6 col-sm-4 col-md-3';
 
                     const btn = document.createElement('button');
                     const libre = bloque.estado === 'disponible';

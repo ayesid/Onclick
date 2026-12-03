@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="shortcut icon" href="{{ asset('img/logo_sinfondo.png') }}">
     <link href="{{ asset('css/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ asset('css/style.css') }}" rel="stylesheet">
@@ -48,7 +48,7 @@
                     <strong class="h4 text-success mb-0">$ {{ number_format((float) $reserva->total_precio, 0, ',', '.') }}</strong>
                 </div>
             </div>
-            <div class="card-footer d-flex justify-content-between">
+            <div class="card-footer d-flex flex-column-reverse flex-sm-row justify-content-between gap-2">
                 <a href="{{ route('Reservas.listar') }}" class="btn btn-outline-secondary btn-sm">Volver a Mis Reservas</a>
                 <button type="button" class="btn btn-primary btn-sm" onclick="window.print();">Imprimir Comprobante</button>
             </div>

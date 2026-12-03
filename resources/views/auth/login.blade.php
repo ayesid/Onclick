@@ -22,9 +22,9 @@
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
-        <div class="flex items-center justify-between mt-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mt-4">
             <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
+                <input id="remember_me" type="checkbox" class="rounded dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-[#3b5d50] shadow-sm focus:ring-[#3b5d50]" name="remember">
                 <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">Recordarme</span>
             </label>
 
@@ -33,12 +33,12 @@
             </a>
         </div>
 
-        <div class="flex items-center justify-between mt-6">
-            <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900" href="{{ route('register') }}">
+        <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 mt-6">
+            <a class="underline text-sm text-center sm:text-left text-gray-600 dark:text-gray-400 hover:text-gray-900" href="{{ route('register') }}">
                 Crear cuenta
             </a>
 
-            <x-primary-button>
+            <x-primary-button class="w-full sm:w-auto justify-center">
                 Iniciar Sesión
             </x-primary-button>
         </div>
